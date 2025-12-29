@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý sách</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 20px auto;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+        button {
+            margin: 5px;
+        }
+        h2 {
+            text-align: center;
+        }
+        .btn {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Quản lý sách</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Mã số sách</th>
+            <th>Tên sách</th>
+            <th>Năm xuất bản</th>
+            <th>Số quyển</th>
+            <th>Tình trạng</th>
+        </tr>
+    </thead>
+    <tbody id="bookTable"></tbody>
+</table>
+
+<div class="btn">
+    <button onclick="addBook()">Thêm sách mới</button>
+    <button onclick="borrowBook()">Mượn sách</button>
+</div>
+
+<script>
+    let books = [
+        { maSach: "12345", tenSach: "Toán", namXuatBan: 2000, soQuyen: 3, tinhTrang: true },
+        { maSach: "23456", tenSach: "Văn", namXuatBan: 1998, soQuyen: 4, tinhTrang: true },
+        { maSach: "37456", tenSach: "Tiếng Anh", namXuatBan: 1999, soQuyen: 0, tinhTrang: false }
+    ];
+
+    function renderTable() {
+        let tbody = document.getElementById("bookTable");
+        tbody.innerHTML = "";
+
+        for (let b of books) {
+            let row = `
+                <tr>
+                    <td>${b.maSach}</td>
+                    <td>${b.tenSach}</td>
+                    <td>${b.namXuatBan}</td>
+                    <td>${b.soQuyen}</td>
+                    <td>${b.tinhTrang}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        }
+    }
+
+    function validateMaSach(ma) {
+        return /^[1-5][0-9]{4}$/.test(ma);
+    }
+
+    function addBook() {
+        let maSach = prompt("Nhập mã sách (5 ký tự):");
+        if (!validateMaSach(maSach)) {
+            alert("Mã sách không hợp lệ!");
+            return;
+        }
+
+        let tenSach = prompt("Nhập tên sách:");
+        let namXuatBan = Number(prompt("Nhập năm xuất bản (4 chữ số):"));
+        let soQuyen = Number(prompt("Nhập số quyển:"));
+
+        if (!Number.isInteger(namXuatBan) || namXuatBan < 1000 || namXuatBan > 9999) {
+            alert("Năm xuất bản không hợp lệ!");
+            return;
+        }
+
+        let tinhTrang = soQuyen > 0;
+
+        books.push({
+            maSach,
+            tenSach,
+            namXuatBan,
+            soQuyen,
+            tinhTrang
+        });
+
+        alert("Thêm sách thành công!");
+        renderTable();
+    }
+
+    function borrowBook() {
+        let ma = prompt("Nhập mã sách muốn mượn:");
+        let book = books.find(b => b.maSach === ma);
+
+        if (!book) {
+            alert("Không tìm thấy sách!");
+            return;
+        }
+
+        if (book.soQuyen > 0) {
+            book.soQuyen--;
+            if (book.soQuyen === 0) {
+                book.tinhTrang = false;
+            }
+            alert("Mượn sách thành công!");
+        } else {
+            alert("Sách đã được mượn hết!");
+        }
+
+        renderTable();
+    }
+
+    renderTable();
+</script>
+
+</body>
+</html>
